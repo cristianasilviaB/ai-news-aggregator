@@ -1,0 +1,35 @@
+[project]
+name = "ai-news-aggregator"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "BAZIRU CRISTIANA", email = "cristiana.baziru@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "beautifulsoup4>=4.15.0",
+    "docling>=2.158.0",
+    "feedparser>=6.0.14",
+    "google-genai>=3.9.0",
+    "markdown>=3.11.4",
+    "markdownify>=1.2.4",
+    "psycopg2-binary>=2.9.13",
+    "pydantic>=2.14.4",
+    "python-dotenv>=1.2.4",
+    "requests>=2.34.2",
+    "sqlalchemy>=2.1.10",
+    "youtube-transcript-api>=1.2.6",
+]
+
+[project.scripts]
+ai-news-aggregator = "ai_news_aggregator:main"
+
+[build-system]
+requires = ["uv_build>=0.13.13,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "ipykernel>=7.4.0",
+]

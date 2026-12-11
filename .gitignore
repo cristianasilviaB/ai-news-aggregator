@@ -1,0 +1,17 @@
+# Environments & Secrets
+.env
+*.env
+!example.env
+
+# Python / uv
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# IDE & OS
+.vscode/
+*.code-workspace
+.DS_Store
+Thumbs.db
