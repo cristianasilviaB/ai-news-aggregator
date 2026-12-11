@@ -1,4 +1,5 @@
 import os
+import time
 from datetime import datetime
 from typing import List, Optional
 from google import genai
@@ -89,30 +90,33 @@ Top 10 ranked articles:
 
 Generate a greeting and introduction that previews these articles."""
 
-        try:
-            response = self.client.models.generate_content(
-                model=self.model,
-                contents=user_prompt,
-                config=types.GenerateContentConfig(
-                    system_instruction=EMAIL_PROMPT,
-                    temperature=0.7,
-                    response_mime_type="application/json",
-                    response_schema=EmailIntroduction,
-                ),
-            )
+        for attempt in range(3):
+            try:
+                response = self.client.models.generate_content(
+                    model=self.model,
+                    contents=user_prompt,
+                    config=types.GenerateContentConfig(
+                        system_instruction=EMAIL_PROMPT,
+                        temperature=0.7,
+                        response_mime_type="application/json",
+                        response_schema=EmailIntroduction,
+                    ),
+                )
 
-            intro = response.parsed
-            if not intro.greeting.startswith(f"Hey {self.user_profile['name']}"):
-                intro.greeting = f"Hey {self.user_profile['name']}, here is your daily digest of AI news for {current_date}."
+                intro = response.parsed
+                if not intro.greeting.startswith(f"Hey {self.user_profile['name']}"):
+                    intro.greeting = f"Hey {self.user_profile['name']}, here is your daily digest of AI news for {current_date}."
 
-            return intro
-        except Exception as e:
-            print(f"Error generating introduction: {e}")
-            current_date = datetime.now().strftime('%B %d, %Y')
-            return EmailIntroduction(
-                greeting=f"Hey {self.user_profile['name']}, here is your daily digest of AI news for {current_date}.",
-                introduction="Here are the top 10 AI news articles ranked by relevance to your interests.",
-            )
+                return intro
+            except Exception as e:
+                print(f"Error generating introduction (attempt {attempt + 1}/3): {e}")
+                if attempt < 2:
+                    time.sleep(3 * (attempt + 1))
+
+        return EmailIntroduction(
+            greeting=f"Hey {self.user_profile['name']}, here is your daily digest of AI news for {current_date}.",
+            introduction="Here are the top 10 AI news articles ranked by relevance to your interests.",
+        )
 
     def create_email_digest(self, ranked_articles: List[dict], limit: int = 10) -> EmailDigest:
         top_articles = ranked_articles[:limit]

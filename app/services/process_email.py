@@ -95,7 +95,7 @@ def send_digest_email(hours: int = 24, top_n: int = 10) -> dict:
 
 
 if __name__ == "__main__":
-    result = send_digest_email(hours=168, top_n=10)
+    result = send_digest_email(hours=24, top_n=10)
     if result["success"]:
         print("\n=== Email Digest Sent ===")
         print(f"Subject: {result['subject']}")

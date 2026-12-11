@@ -1,4 +1,5 @@
 import os
+import time
 from typing import Optional
 from google import genai
 from google.genai import types
@@ -32,22 +33,24 @@ class DigestAgent:
         self.system_prompt = PROMPT
 
     def generate_digest(self, title: str, content: str, article_type: str) -> Optional[DigestOutput]:
-        try:
-            user_prompt = f"Create a digest for this {article_type}: \n Title: {title} \n Content: {content[:8000]}"
+        user_prompt = f"Create a digest for this {article_type}: \n Title: {title} \n Content: {content[:8000]}"
 
-            response = self.client.models.generate_content(
-                model=self.model,
-                contents=user_prompt,
-                config=types.GenerateContentConfig(
-                    system_instruction=self.system_prompt,
-                    temperature=0.7,
-                    response_mime_type="application/json",
-                    response_schema=DigestOutput,
-                ),
-            )
+        for attempt in range(3):
+            try:
+                response = self.client.models.generate_content(
+                    model=self.model,
+                    contents=user_prompt,
+                    config=types.GenerateContentConfig(
+                        system_instruction=self.system_prompt,
+                        temperature=0.7,
+                        response_mime_type="application/json",
+                        response_schema=DigestOutput,
+                    ),
+                )
 
-            return response.parsed
-        except Exception as e:
-            print(f"Error generating digest: {e}")
-            return None
-        
+                return response.parsed
+            except Exception as e:
+                print(f"Error generating digest (attempt {attempt + 1}/3): {e}")
+                if attempt < 2:
+                    time.sleep(3 * (attempt + 1))
+        return None

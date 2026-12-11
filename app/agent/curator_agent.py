@@ -1,4 +1,5 @@
 import os
+import time
 from typing import List
 from google import genai
 from google.genai import types
@@ -80,20 +81,23 @@ Preferences:
 
 Provide a relevance score (0.0-10.0) and rank (1-{len(digests)}) for each article, ordered from most to least relevant."""
 
-        try:
-            response = self.client.models.generate_content(
-                model=self.model,
-                contents=user_prompt,
-                config=types.GenerateContentConfig(
-                    system_instruction=self.system_prompt,
-                    temperature=0.3,
-                    response_mime_type="application/json",
-                    response_schema=RankedDigestList,
-                ),
-            )
+        for attempt in range(3):
+            try:
+                response = self.client.models.generate_content(
+                    model=self.model,
+                    contents=user_prompt,
+                    config=types.GenerateContentConfig(
+                        system_instruction=self.system_prompt,
+                        temperature=0.3,
+                        response_mime_type="application/json",
+                        response_schema=RankedDigestList,
+                    ),
+                )
 
-            ranked_list = response.parsed
-            return ranked_list.articles if ranked_list else []
-        except Exception as e:
-            print(f"Error ranking digests: {e}")
-            return []
+                ranked_list = response.parsed
+                return ranked_list.articles if ranked_list else []
+            except Exception as e:
+                print(f"Error ranking digests (attempt {attempt + 1}/3): {e}")
+                if attempt < 2:
+                    time.sleep(3 * (attempt + 1))
+        return []
