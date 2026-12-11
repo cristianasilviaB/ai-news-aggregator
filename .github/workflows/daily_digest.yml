@@ -4,8 +4,14 @@ on:
   schedule:
     # Runs daily at 07:00 UTC (09:00 EET / 10:00 EEST)
     - cron: "0 7 * * *"
-  # Allows manual triggering from the GitHub Actions tab
+  # Allows manual triggering with custom lookback hours
   workflow_dispatch:
+    inputs:
+      hours:
+        description: "Lookback window in hours (e.g. 24 or 168)"
+        required: true
+        default: "168"
+        type: string
 
 jobs:
   send-digest:
@@ -55,4 +61,4 @@ jobs:
         run: uv run python -m app.database.create_tables
 
       - name: Run daily news aggregator pipeline
-        run: uv run python main.py 24 10
+        run: uv run python main.py ${{ inputs.hours || '24' }} 10
