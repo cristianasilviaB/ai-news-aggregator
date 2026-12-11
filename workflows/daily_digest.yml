@@ -1,0 +1,58 @@
+name: Daily AI News Digest
+
+on:
+  schedule:
+    # Runs daily at 07:00 UTC (09:00 EET / 10:00 EEST)
+    - cron: "0 7 * * *"
+  # Allows manual triggering from the GitHub Actions tab
+  workflow_dispatch:
+
+jobs:
+  send-digest:
+    runs-on: ubuntu-latest
+
+    # Spin up a temporary PostgreSQL container for the workflow run
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: ai_news_aggregator
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: ai_news_aggregator
+      POSTGRES_HOST: localhost
+      POSTGRES_PORT: 5432
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/ai_news_aggregator
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      MY_EMAIL: ${{ secrets.MY_EMAIL }}
+      APP_PASSWORD: ${{ secrets.APP_PASSWORD }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v4
+
+      - name: Set up Python
+        run: uv python install 3.12
+
+      - name: Install dependencies
+        run: uv sync
+
+      - name: Initialize database tables
+        run: uv run python -m app.database.create_tables
+
+      - name: Run daily news aggregator pipeline
+        run: uv run python main.py 24 10
